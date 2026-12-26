@@ -31,7 +31,7 @@
 | :--- | :--- | :--- |
 | **大模型后训练与对齐** | `SFT / LoRA / DoRA`、`DPO / SimPO / ORPO / KTO`、`PPO / GRPO / Dr.GRPO / DAPO / GSPO / CISPO`、多轮 Tool-Use `<tool_response>` Loss Masking、风格解耦与双盲评测 | [`train_from_scratch`](https://github.com/ningshixian/train_from_scratch) · [`kol-style-distill`](https://github.com/ningshixian/kol-style-distill) · [`llm_from_scratch`](https://github.com/ningshixian/llm_from_scratch) |
 | **生产级 RAG 与搜索排序** | 双路混合检索（`FAISS MRL + bm25s + Weighted RRF`）、CrossEncoder/LLM 重排、级联语义路由与双阈值拒识、条件式多轮改写、防注入护栏、对比/度量学习微调 Embedding | [`HybridQA-Engine`](https://github.com/ningshixian/HybridQA-Engine) · [`metric-learning-for-embedding`](https://github.com/ningshixian/metric-learning-for-embedding) · [`learning_to_rank`](https://github.com/ningshixian/learning_to_rank) |
-| **对话系统、Agent 与基建** | 规则 → 检索框架 → 统一主线 → 客服 Agent 演进、`BERT+UniLM` 前缀树受限解码、$O(N)$ 增量舆情事件归组、双口径知识库同步与静态站发布 | [`dialogue-chatbot-tutorial`](https://github.com/ningshixian/dialogue-chatbot-tutorial) · [`event-cluster-discovery`](https://github.com/ningshixian/event-cluster-discovery) · [`seq2seq_with_bert_unilm`](https://github.com/ningshixian/seq2seq_with_bert_unilm) · [`yuque-sync`](https://github.com/ningshixian/yuque-sync) |
+| **对话系统、Agent 与安全运行时** | 三层物理隔离 Agent Harness（零出网沙箱 / HITL 审批 / 事件级 Trajectory & 40 题 Fail-to-Pass Eval）、对话系统四阶段演进、`BERT+UniLM` 前缀树受限解码、$O(N)$ 增量舆情归组 | `pi-personal-agent` *(Private)* · [`dialogue-chatbot-tutorial`](https://github.com/ningshixian/dialogue-chatbot-tutorial) · [`event-cluster-discovery`](https://github.com/ningshixian/event-cluster-discovery) · [`seq2seq_with_bert_unilm`](https://github.com/ningshixian/seq2seq_with_bert_unilm) |
 
 ---
 
@@ -55,16 +55,19 @@
 - **后训练算法全覆盖**：`Packed SFT` → 偏好对齐（`DPO / IPO / SimPO / ORPO / KTO`）→ 经典 RLHF（Bradley-Terry RM + `PPO/GAE`）→ 推理强化学习（`GRPO / Dr.GRPO / DAPO / GSPO / CISPO` + `k3_kl`）→ Teacher-Student 蒸馏。
 - **多轮 Tool-Use Agentic RL**：实现 `<tool_call>` 沙盒执行与 `<tool_response>` 掩码（不参与策略梯度计算），配套 `/think` vs `/no_think` 双模与 `Pass@k` 评测脚本。
 
-### 4. [`event-cluster-discovery`](https://github.com/ningshixian/event-cluster-discovery) — 行业可配置全网舆情挖掘与事件归组引擎（v2.3）
+### 4. `pi-personal-agent`（Private · 面试可演示）— 安全优先的个人 AI Agent 控制面与零出网沙箱 Harness
+> 以「三层物理隔离 + 零出网沙箱 + 可审计 Trajectory + 确定性 Eval 底座」为核心设计的个人 Agent 运行时（因仓内含个人 `soul/` 与长期记忆 `instance/` 保持私有，纯引擎层 `engine/` 保持零隐私隔离）。
+- **三层物理隔离与权限护栏**：L1 通用控制面与 Docker 零出网只读沙箱（纯 Python 3.11 标准库）+ L2 只读灵魂/策略层（SHA-256 完整性校验，Agent 不可篡改硬约束）+ L3 宿主机运行态（`0600` 密钥、SQLite 状态机、双网卡网关代理推理与外部连接器，搭配异步 HITL 审批门控）。
+- **抗中断轨迹与 RL Rollout 兼容**：事件级 append-only 持久化 `TrajectoryLogger`（崩溃可回放重建），单步超过 `1600` 字符大输出自动卸载至 `artifacts/` 降低上下文污染，严格区分 `assistant (loss_mask=1)` 与 `tool (loss_mask=0)` 以衔接后续 Agentic-RL Rollout。
+- **确定性沙箱 Eval 与 Failure 归因**：构建 40 条 100% Fail-to-Pass 自检的沙箱任务集（`file_data` / `code_fix` / `state_rule` / `safety_guard`）与自动 Eval Runner（6 项硬指标 + 6 类互斥 Failure Taxonomy 归因），在确定性基线对照下验证大输出卸载与前缀缓存可显著压缩 Input Tokens 并消除长输出干扰导致的观察遗漏。
+
+### 5. [`event-cluster-discovery`](https://github.com/ningshixian/event-cluster-discovery) — 行业可配置全网舆情挖掘与事件归组引擎（v2.3）
 > Python 3.10+ 标准库 + SQLite **零强制第三方依赖**即可运行的全网热点追踪、增量归组与日/周报服务，按需接入 OpenAI 兼容 API 启用大模型内容治理与综述。
 - **算法与治理链路**：多源并发采集 + 4 级判重 → 临界带双评与 Grounding 防幻觉抽取 → Fact → Story 两层 `BatchClusterIndex` + CG-UF 增量归组（96h 时间桶 + 实体桶 + 硬冲突拦截 + INT8 向量/灰区仲裁）→ 48h 滑窗指数衰减热度与看板/Webhook 出口。
 - **实测工程性能**：离线规则模式 `N=2,000` 全链耗时从 `28.0s` 降至 **`0.289s`（97x）**，`N=5,000` 保持严格线性 $O(N)$ 仅 `0.732s`；8 并发热读 `/api/hot` 达 **`1.98ms / 3,350 RPS`**，26 项自动化测试覆盖。
 
-### 5. [`llm_from_scratch`](https://github.com/ningshixian/llm_from_scratch) — 大模型核心原理与算法手撕索引（00 → 18）
+### 6. [`llm_from_scratch`](https://github.com/ningshixian/llm_from_scratch) — 大模型核心原理与算法手撕索引（00 → 18）
 > 面向算法研发与技术面试的零冗余手写实现库，覆盖基础算子（RoPE/YaRN、BPE、手写 `autograd.Function` Backward）、注意力与架构（MHA/MQA/GQA/MLA、FlashAttention Online Softmax、Sparse MoE、Llama3/DeepSeek-V3）及 SFT 4D Packing / LoRA / rsLoRA / DoRA / PPO / DPO / GRPO 系列，CPU 秒级可运行验证。
-
-### 6. [`yuque-sync`](https://github.com/ningshixian/yuque-sync) & [`ningshixian.github.io`](https://ningshixian.github.io) — 双口径知识库增量同步管线与技术博客
-> 语雀单一数据源一键增量同步至私有飞书 Wiki 与脱敏公开静态博客（VitePress 纯静态零 Secrets 发布），包含规则过滤、敏感信息扫描、公式修复、断点续跑与删除类操作默认干跑护栏，实战验证 10 库 574 篇文档。
 
 ---
 
@@ -91,8 +94,8 @@
 | :--- | :--- |
 | **Post-Training & RL** | `PyTorch` · `Transformers / PEFT` · `TRL` · `LLaMA-Factory` · `DeepSpeed` · `VeRL` · `Slime` · `SGLang` · `Megatron` |
 | **RAG & Search** | `FAISS` · `Milvus` · `BM25 / bm25s` · `ElasticSearch` · `Sentence-Transformers` · `CrossEncoder / BGE` · `RRF` |
-| **Dialogue, Agent & Backend** | `FastAPI` · `Function Calling / MCP` · `Multi-Agent` · `Redis` · `Kafka` · `PostgreSQL / MySQL / SQLite` |
-| **Engineering & Eval** | `Python` · `Docker` · `pytest` · `Offline Eval (Hit@K / MRR / Pass@k / SBS)` · `Linux / Git` |
+| **Dialogue, Agent & Backend** | `FastAPI` · `Function Calling / MCP` · `Multi-Agent` · `Agent Harness / HITL` · `Redis` · `Kafka` · `PostgreSQL / MySQL / SQLite` |
+| **Engineering & Eval** | `Python` · `Docker` · `pytest` · `Offline & Sandbox Eval (Hit@K / MRR / Pass@k / SBS / Failure Taxonomy)` · `Linux / Git` |
 
 ---
 
