@@ -29,7 +29,7 @@
 
 | 技术主线 | 工程抓手与方法论 | 代表代码沉淀 |
 | :--- | :--- | :--- |
-| **大模型后训练与对齐** | `SFT / LoRA / DoRA`、`DPO / SimPO / ORPO / KTO`、`PPO / GRPO / Dr.GRPO / DAPO / GSPO / CISPO`、多轮 Tool-Use `<tool_response>` Loss Masking、风格解耦与双盲评测 | [`train_from_scratch`](https://github.com/ningshixian/train_from_scratch) · [`kol-style-distill`](https://github.com/ningshixian/kol-style-distill) · [`llm_from_scratch`](https://github.com/ningshixian/llm_from_scratch) |
+| **大模型后训练与对齐** | `SFT / LoRA / DoRA`、`DPO / SimPO / ORPO / KTO`、`PPO / GRPO / Dr.GRPO / DAPO / GSPO / CISPO`、多轮 Tool-Use `<tool_response>` Loss Masking、风格解耦与双盲评测 | [`llm_from_scratch`](https://github.com/ningshixian/llm_from_scratch)（含 [`04_posttrain_lab`](https://github.com/ningshixian/llm_from_scratch/tree/main/04_posttrain_lab)） · [`kol-style-distill`](https://github.com/ningshixian/kol-style-distill) |
 | **生产级 RAG 与搜索排序** | 双路混合检索（`FAISS MRL + bm25s + Weighted RRF`）、CrossEncoder/LLM 重排、级联语义路由与双阈值拒识、条件式多轮改写、防注入护栏、对比/度量学习微调 Embedding | [`HybridQA-Engine`](https://github.com/ningshixian/HybridQA-Engine) · [`metric-learning-for-embedding`](https://github.com/ningshixian/metric-learning-for-embedding) · [`learning_to_rank`](https://github.com/ningshixian/learning_to_rank) |
 | **对话系统、Agent 与安全运行时** | 三层物理隔离 Agent Harness（零出网沙箱 / HITL 审批 / 事件级 Trajectory & 40 题 Fail-to-Pass Eval）、对话系统四阶段演进、`BERT+UniLM` 前缀树受限解码、$O(N)$ 增量舆情归组 | `pi-personal-agent` *(Private)* · [`dialogue-chatbot-tutorial`](https://github.com/ningshixian/dialogue-chatbot-tutorial) · [`event-cluster-discovery`](https://github.com/ningshixian/event-cluster-discovery) · [`seq2seq_with_bert_unilm`](https://github.com/ningshixian/seq2seq_with_bert_unilm) |
 
@@ -49,11 +49,10 @@
 - **止崩偏好对齐与评测闭环**：SPIN 风格 on-policy 负样本 + 长度平衡 + 合规越界 Rejected 样本构造，`DPO`（Length Norm + `KLCollapseMonitor`）对齐；内置四维客观评测与强制 AB 换序双盲 SBS Judge。
 - **边界清晰与可复现性**：明确标注开源参考基座与自研改造边界；内置 20 条合成样例，纯 CPU 零 API 消耗支持 `--dry-run` 一键跑通与单测验收。
 
-### 3. [`train_from_scratch`](https://github.com/ningshixian/train_from_scratch) — Modern LLM 架构与工业界后训练实验台
-> 纯 PyTorch 实现从现代基座架构到全栈后训练对齐与多轮 Tool-Use Agentic RL 的可运行实验仓库（原生支持 Apple Silicon MPS / CUDA / CPU）。
-- **现代模型与优化器**：`Pre-RMSNorm + SwiGLU + GQA + QK-Norm + RoPE + Sparse MoE + KV-Cache`、从零实现 `LoRA` 与权重合并、`Muon + AdamW` 混合优化器及 WSD 调度。
-- **后训练算法全覆盖**：`Packed SFT` → 偏好对齐（`DPO / IPO / SimPO / ORPO / KTO`）→ 经典 RLHF（Bradley-Terry RM + `PPO/GAE`）→ 推理强化学习（`GRPO / Dr.GRPO / DAPO / GSPO / CISPO` + `k3_kl`）→ Teacher-Student 蒸馏。
-- **多轮 Tool-Use Agentic RL**：实现 `<tool_call>` 沙盒执行与 `<tool_response>` 掩码（不参与策略梯度计算），配套 `/think` vs `/no_think` 双模与 `Pass@k` 评测脚本。
+### 3. [`llm_from_scratch`](https://github.com/ningshixian/llm_from_scratch) — Modern LLM 后训练实验台与核心算法手撕库
+> 将纯 PyTorch 端到端后训练实验台（[`04_posttrain_lab/`](https://github.com/ningshixian/llm_from_scratch/tree/main/04_posttrain_lab)，原生支持 Apple Silicon MPS / CUDA / CPU）与 80+ 高频算法白板手撕、TorchCode 风格默写刷题及本地离线 Web 学习界面收拢为一体的技术仓库。
+- **端到端现代后训练实验台（`04_posttrain_lab/`）**：从零实现 `Pre-RMSNorm + SwiGLU + GQA + QK-Norm + RoPE + Sparse MoE + KV-Cache`、`LoRA` 权重合并、`Muon + AdamW` 与 WSD 调度；覆盖 `Packed SFT` → 偏好对齐（`DPO / IPO / SimPO / ORPO / KTO`）→ 经典 RLHF（Bradley-Terry RM + `PPO/GAE`）→ 推理强化学习（`GRPO / Dr.GRPO / DAPO / GSPO / CISPO` + `k3_kl`）→ Teacher-Student 蒸馏，以及多轮 `<tool_call>` 沙盒 / `<tool_response>` 掩码 Agentic RL 与 `/think` vs `/no_think` `Pass@k` 评测。
+- **核心原理零冗余手撕与默写校验**：覆盖基础算子（RoPE/YaRN、BPE、手写 `autograd.Function` Backward）、注意力与架构（MHA/MQA/GQA/MLA、FlashAttention Online Softmax、Sparse MoE、Llama3/DeepSeek-V3）、推理与分布式（PagedAttention、RadixAttention、W8A16/SmoothQuant、TP/ZeRO/1F1B/Ring Attention）及 RAG/Agent/Eval；内置 15 题自动化默写单测与 79 项全量回归测试，CPU 秒级验证。
 
 ### 4. `pi-personal-agent`（Private · 面试可演示）— 安全优先的个人 AI Agent 控制面与零出网沙箱 Harness
 > 以「三层物理隔离 + 零出网沙箱 + 可审计 Trajectory + 确定性 Eval 底座」为核心设计的个人 Agent 运行时（因仓内含个人 `soul/` 与长期记忆 `instance/` 保持私有，纯引擎层 `engine/` 保持零隐私隔离）。
@@ -65,9 +64,6 @@
 > Python 3.10+ 标准库 + SQLite **零强制第三方依赖**即可运行的全网热点追踪、增量归组与日/周报服务，按需接入 OpenAI 兼容 API 启用大模型内容治理与综述。
 - **算法与治理链路**：多源并发采集 + 4 级判重 → 临界带双评与 Grounding 防幻觉抽取 → Fact → Story 两层 `BatchClusterIndex` + CG-UF 增量归组（96h 时间桶 + 实体桶 + 硬冲突拦截 + INT8 向量/灰区仲裁）→ 48h 滑窗指数衰减热度与看板/Webhook 出口。
 - **实测工程性能**：离线规则模式 `N=2,000` 全链耗时从 `28.0s` 降至 **`0.289s`（97x）**，`N=5,000` 保持严格线性 $O(N)$ 仅 `0.732s`；8 并发热读 `/api/hot` 达 **`1.98ms / 3,350 RPS`**，26 项自动化测试覆盖。
-
-### 6. [`llm_from_scratch`](https://github.com/ningshixian/llm_from_scratch) — 大模型核心原理与算法手撕索引（00 → 18）
-> 面向算法研发与技术面试的零冗余手写实现库，覆盖基础算子（RoPE/YaRN、BPE、手写 `autograd.Function` Backward）、注意力与架构（MHA/MQA/GQA/MLA、FlashAttention Online Softmax、Sparse MoE、Llama3/DeepSeek-V3）及 SFT 4D Packing / LoRA / rsLoRA / DoRA / PPO / DPO / GRPO 系列，CPU 秒级可运行验证。
 
 ---
 
